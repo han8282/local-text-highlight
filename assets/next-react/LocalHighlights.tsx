@@ -11,6 +11,7 @@ import {
   graphemes,
   locateHighlight,
   parseHighlightStore,
+  refreshHighlightPageMetadata,
   takeFirstGraphemes,
   takeLastGraphemes,
   type HighlightStore,
@@ -195,7 +196,11 @@ function buildPageIndex(root: HTMLElement): DomSectionIndex[] {
       indexes.push(...buildRegionIndexes(element, target.hint));
     }
   }
-  return indexes;
+  const hintCounts = new Map<string, number>();
+  for (const index of indexes) {
+    hintCounts.set(index.hint, (hintCounts.get(index.hint) ?? 0) + 1);
+  }
+  return indexes.filter((index) => hintCounts.get(index.hint) === 1);
 }
 
 function rangeFromOffsets(section: DomSectionIndex, start: number, end: number): Range | null {
@@ -397,21 +402,28 @@ export default function LocalHighlights() {
     }
     const current = store.pages[nextPageKey] ?? [];
     const live = new Map<string, LiveHighlight>();
-    let statusChanged = false;
+    let recordsChanged = false;
     const nextRecords = current.map((record) => {
-      const result = locateHighlight(
+      const currentRecord = refreshHighlightPageMetadata(
         record,
+        pathname,
+        pageTitleRef.current,
+      );
+      const result = locateHighlight(
+        currentRecord,
         sections.map((section) => ({ hint: section.hint, text: section.text })),
       );
       const updated =
-        record.status === result.status ? record : { ...record, status: result.status };
-      if (updated !== record) statusChanged = true;
+        currentRecord.status === result.status
+          ? currentRecord
+          : { ...currentRecord, status: result.status };
+      if (updated !== record) recordsChanged = true;
       if (result.status === "active") {
         const section = sections.find((item) => item.hint === result.location.sectionHint);
         if (section) {
           const range = rangeFromOffsets(section, result.location.start, result.location.end);
           if (range) {
-            live.set(record.id, {
+            live.set(currentRecord.id, {
               record: updated,
               range,
               section,
@@ -434,7 +446,7 @@ export default function LocalHighlights() {
         new HighlightConstructor(...Array.from(live.values(), (item) => item.range)),
       );
     }
-    if (statusChanged) {
+    if (recordsChanged) {
       try {
         store.pages[nextPageKey] = nextRecords;
         writeStore(store);
@@ -707,7 +719,16 @@ ${linkRules}`;
     try {
       const imported = parseHighlightStore(await file.text());
       if (!window.confirm("导入将覆盖这个站点在本浏览器中的全部 Highlight，继续吗？")) return;
-      mutateStore((store) => { store.pages = imported.pages; });
+      try {
+        const previous = readStore();
+        undoRef.current.push(structuredClone(previous));
+        setUndoAvailable(true);
+      } catch {
+        undoRef.current = [];
+        setUndoAvailable(false);
+      }
+      writeStore(imported);
+      setRefreshToken((value) => value + 1);
       setNotice({ kind: "info", text: "Highlight 数据已导入。" });
     } catch (error) {
       setNotice({

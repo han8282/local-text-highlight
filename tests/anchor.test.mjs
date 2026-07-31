@@ -7,6 +7,7 @@ import {
   locateHighlight,
   normalizeVisibleText,
   parseHighlightStore,
+  refreshHighlightPageMetadata,
   searchHighlightRecords,
 } from "../assets/next-react/core.ts";
 
@@ -111,6 +112,28 @@ test("does not move a quote into another semantic section", () => {
     section(`${PREFIX}${EXACT}${SUFFIX}`, "second"),
   ]);
   assert.deepEqual(result, { status: "orphaned" });
+});
+
+test("orphans when the original semantic section disappears", () => {
+  const result = locateHighlight(record(), [
+    section(`${PREFIX}${EXACT}${SUFFIX}`, "second"),
+  ]);
+  assert.deepEqual(result, { status: "orphaned" });
+});
+
+test("orphans when a semantic section key is duplicated", () => {
+  const result = locateHighlight(record(), [
+    section("第一段没有目标文字。"),
+    section(`${PREFIX}${EXACT}${SUFFIX}`),
+  ]);
+  assert.deepEqual(result, { status: "orphaned" });
+});
+
+test("refreshes the route for a stable page key", () => {
+  const updated = refreshHighlightPageMetadata(record(), "/report/renamed", "Renamed");
+  assert.equal(updated.pageKey, "report:intro");
+  assert.equal(updated.pathname, "/report/renamed");
+  assert.equal(updated.pageTitle, "Renamed");
 });
 
 test("rejects incompatible import schemas", () => {

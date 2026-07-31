@@ -90,7 +90,16 @@ function allIndices(text: string, needle: string): number[] {
 
 function preferredSections(sections: TextSection[], sectionHint: string): TextSection[] {
   const exactSection = sections.filter((section) => section.hint === sectionHint);
-  return exactSection.length > 0 ? exactSection : sections;
+  return exactSection.length === 1 ? exactSection : [];
+}
+
+export function refreshHighlightPageMetadata(
+  record: LocalHighlightRecord,
+  pathname: string,
+  pageTitle: string,
+): LocalHighlightRecord {
+  if (record.pathname === pathname && record.pageTitle === pageTitle) return record;
+  return { ...record, pathname, pageTitle };
 }
 
 function uniqueQuoteLocation(

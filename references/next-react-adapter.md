@@ -6,7 +6,7 @@
 - Keep `storageKey` unchanged across tool upgrades.
 - Use pathname-based page keys only when routes are stable.
 - Add `data-highlight-page-key` for durable entity or report IDs when route slugs can change.
-- Add `data-highlight-section` to semantic sections that must not exchange matches.
+- Add a page-unique `data-highlight-section` key to semantic sections that must not exchange matches; missing or duplicate keys make affected records orphaned rather than allowing cross-section fallback.
 - Add every selectable content, navigation, footnote, and endnote surface to `textSelectors`.
 - Add `data-highlight-exclude` to project-specific media or controls.
 

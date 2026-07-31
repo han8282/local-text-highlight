@@ -116,6 +116,7 @@ test("upgrade changes generated theme while preserving storage identity", async 
     "utf8",
   );
   assert.match(component, /#ffcc00/);
+  assert.match(component, /writeStore\(imported\)/);
   const manifest = JSON.parse(await readFile(path.join(root, "local-highlight.manifest.json"), "utf8"));
   assert.equal(manifest.storageKey, "fixture:highlights:v1");
 });
