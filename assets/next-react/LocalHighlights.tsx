@@ -23,7 +23,7 @@ const RUNTIME_CONFIG = __RUNTIME_CONFIG__ as const;
 const REGISTRY_NAME = "local-text-highlight";
 const FOCUS_REGISTRY_NAME = "local-text-highlight-focus";
 const PENDING_JUMP_KEY = `${RUNTIME_CONFIG.storageKey}:pending-jump`;
-const LINK_STYLE_ID = "local-text-highlight-link-style";
+const RUNTIME_STYLE_ID = "local-text-highlight-runtime-style";
 const MAX_SELECTION_CODE_POINTS = 4_000;
 const EXCLUDED_SELECTOR = `${RUNTIME_CONFIG.excludedSelector}, .local-highlight-ui`;
 const BLOCK_TAGS = new Set([
@@ -235,15 +235,16 @@ function selectionOffsets(
   range: Range,
   sections: DomSectionIndex[],
 ): { section: DomSectionIndex; start: number; end: number } | null {
-  const section = sections.find(
-    (item) =>
-      item.element.contains(range.startContainer) && item.element.contains(range.endContainer),
-  );
-  if (!section) return null;
-  const start = textBoundaryOffset(section, range.startContainer, range.startOffset, "start");
-  const end = textBoundaryOffset(section, range.endContainer, range.endOffset, "end");
-  if (start === null || end === null || end <= start) return null;
-  return { section, start, end };
+  for (const section of sections) {
+    if (
+      !section.element.contains(range.startContainer) ||
+      !section.element.contains(range.endContainer)
+    ) continue;
+    const start = textBoundaryOffset(section, range.startContainer, range.startOffset, "start");
+    const end = textBoundaryOffset(section, range.endContainer, range.endOffset, "end");
+    if (start !== null && end !== null && end > start) return { section, start, end };
+  }
+  return null;
 }
 
 function readStore(): HighlightStore {
@@ -454,12 +455,27 @@ export default function LocalHighlights() {
   }, [focusLiveHighlight, pathname, supported]);
 
   useEffect(() => {
-    if (document.getElementById(LINK_STYLE_ID)) return;
+    if (document.getElementById(RUNTIME_STYLE_ID)) return;
     const style = document.createElement("style");
-    style.id = LINK_STYLE_ID;
-    style.textContent = RUNTIME_CONFIG.textSelectors
+    style.id = RUNTIME_STYLE_ID;
+    const linkRules = RUNTIME_CONFIG.textSelectors
       .map((target) => `${target.selector} a[href] { -webkit-user-select: text; user-select: text; }`)
       .join("\n");
+    style.textContent = `::highlight(${REGISTRY_NAME}) {
+  color: inherit;
+  background: color-mix(in srgb, ${RUNTIME_CONFIG.theme.accent} 58%, transparent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, ${RUNTIME_CONFIG.theme.accentStrong} 58%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+::highlight(${FOCUS_REGISTRY_NAME}) {
+  color: inherit;
+  background: ${RUNTIME_CONFIG.theme.accentStrong};
+  text-decoration: underline 2px color-mix(in srgb, ${RUNTIME_CONFIG.theme.text} 62%, transparent);
+  text-underline-offset: 3px;
+}
+${linkRules}`;
     document.head.append(style);
     return () => style.remove();
   }, []);
@@ -485,8 +501,13 @@ export default function LocalHighlights() {
         event.altKey ||
         event.shiftKey
       ) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.matches("input, textarea, select") || target?.isContentEditable) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.matches("input, textarea, select") || target.isContentEditable)
+      ) {
+        return;
+      }
       if (undoRef.current.length === 0) return;
       event.preventDefault();
       undo();

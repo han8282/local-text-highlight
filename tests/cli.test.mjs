@@ -111,8 +111,11 @@ test("upgrade changes generated theme while preserving storage identity", async 
   );
   const upgraded = run(["upgrade", "--project", root, "--write"]);
   assert.equal(upgraded.status, 0, upgraded.stderr);
-  const css = await readFile(path.join(root, "src", "local-highlight", "local-highlight.css"), "utf8");
-  assert.match(css, /#ffcc00/);
+  const component = await readFile(
+    path.join(root, "src", "local-highlight", "LocalHighlights.tsx"),
+    "utf8",
+  );
+  assert.match(component, /#ffcc00/);
   const manifest = JSON.parse(await readFile(path.join(root, "local-highlight.manifest.json"), "utf8"));
   assert.equal(manifest.storageKey, "fixture:highlights:v1");
 });
