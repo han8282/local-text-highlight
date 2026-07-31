@@ -1,0 +1,30 @@
+{
+  "name": "@han8282/local-text-highlight",
+  "version": "0.1.0",
+  "description": "Deterministic installer for browser-local, text-anchored Highlights.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "local-highlight": "./bin/local-highlight.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "agents",
+    "assets",
+    "bin",
+    "lib",
+    "references",
+    "scripts",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:anchor": "node --test tests/anchor.test.mjs",
+    "test:cli": "node --test tests/cli.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

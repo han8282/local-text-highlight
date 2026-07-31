@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "adapter": "next-react",
+  "storageKey": "example-site:highlights:v1",
+  "exportFileName": "example-site-highlights.json",
+  "locale": "zh-CN",
+  "outputDir": "src/local-highlight",
+  "rootSelector": ".shell",
+  "textSelectors": [
+    { "selector": ".content", "hint": "page-content" },
+    { "selector": ".sidebar", "hint": "site-navigation" }
+  ],
+  "excludedSelector": "figure, img, picture, video, audio, canvas, svg, iframe, script, style, [hidden], [aria-hidden='true'], [data-highlight-exclude], .local-highlight-ui",
+  "integrations": [
+    {
+      "id": "shell-import",
+      "file": "src/components/Shell.tsx",
+      "anchor": "import Sidebar from \"./Sidebar\";",
+      "placement": "after",
+      "syntax": "line",
+      "content": "import LocalHighlights from \"../local-highlight/LocalHighlights\";"
+    },
+    {
+      "id": "shell-render",
+      "file": "src/components/Shell.tsx",
+      "anchor": "      <main className=\"content\">{children}</main>",
+      "placement": "after",
+      "syntax": "jsx",
+      "content": "      <LocalHighlights />"
+    }
+  ],
+  "theme": {
+    "background": "var(--bg, #fdfbf7)",
+    "surface": "var(--bg, #fdfbf7)",
+    "text": "var(--text, #17233d)",
+    "muted": "var(--muted, #6b7798)",
+    "border": "var(--border, #e8e1d2)",
+    "accent": "#f4cf61",
+    "accentStrong": "#f0b90b"
+  }
+}

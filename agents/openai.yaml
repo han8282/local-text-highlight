@@ -1,0 +1,4 @@
+interface:
+  display_name: "Local Text Highlight"
+  short_description: "Install text-anchored browser-local Highlights"
+  default_prompt: "Use $local-text-highlight to add safe browser-local, text-anchored Highlight support to this site."
