@@ -2,7 +2,7 @@
 
 Install browser-local Highlights that follow text instead of fixed DOM positions. The generated site code stores each reader's records in `localStorage`; it does not require a database, account, cloud sync, telemetry, or a private build-time dependency.
 
-This repository is source-available but not open source. The installation instructions are for the copyright holder and authorized users.
+Licensed under the Apache License 2.0.
 
 ## Contents
 
@@ -124,4 +124,4 @@ An installation contains:
 
 ## License
 
-Source-available, proprietary software. This repository is not open source. See `LICENSE` for the permissions and restrictions.
+Apache License 2.0. See `LICENSE`.

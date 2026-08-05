@@ -2,6 +2,7 @@
   "name": "@han8282/local-text-highlight",
   "version": "0.1.0",
   "description": "Deterministic installer for browser-local, text-anchored Highlights.",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "bin": {
