@@ -2,6 +2,8 @@
 
 Install browser-local Highlights that follow text instead of fixed DOM positions. The generated site code stores each reader's records in `localStorage`; it does not require a database, account, cloud sync, telemetry, or a private build-time dependency.
 
+This repository is source-available but not open source. The installation instructions are for the copyright holder and authorized users.
+
 ## Contents
 
 - [Requirements](#requirements)
@@ -23,7 +25,6 @@ Placeholders appear as `<name>`. Replace them with real values before running a 
 - macOS or Linux
 - Node.js 22 or newer for the CLI
 - A source-controlled Next.js/React site you are authorized to modify
-- GitHub authentication for the private repository installation path
 
 ## Quick Start
 
@@ -58,13 +59,15 @@ Expected output shows a conflict-free plan, a written manifest, and `verify: ok`
 
 ## Install The CLI And Skill
 
-The primary installation is an authenticated clone of a tagged private Git repository. `scripts/install-user.mjs` creates:
+Clone the repository as shown in Quick Start. To use a downloaded source archive instead, extract it to a stable directory, enter that directory, and run `node scripts/install-user.mjs`.
+
+The installer creates:
 
 - a `local-highlight` launcher under `~/.local/bin`;
 - `~/.codex/skills/local-text-highlight`;
 - `~/.claude/skills/local-text-highlight`.
 
-The links point to the canonical clone. A prior command earlier on `PATH` can shadow this launcher; check with:
+The links point to that checkout. A prior command earlier on `PATH` can shadow this launcher; check with:
 
 ```bash
 command -v local-highlight
@@ -74,7 +77,7 @@ command -v local-highlight
 
 Copy the example configuration into the site root, then set the stable storage key, output directory, text selectors, exclusions, and exact integration anchors. Run `plan` before every write.
 
-The Next.js/React adapter writes versioned TypeScript/TSX/CSS source into the site. The deployed site does not fetch this private repository during its build.
+The Next.js/React adapter writes versioned TypeScript/TSX/CSS source into the site. The deployed site does not fetch this repository during its build.
 
 ## Update An Existing Installation
 
@@ -121,4 +124,4 @@ An installation contains:
 
 ## License
 
-Proprietary. See `LICENSE`.
+Source-available, proprietary software. This repository is not open source. See `LICENSE` for the permissions and restrictions.
